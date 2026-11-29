@@ -10,6 +10,7 @@ def load_config():
         "port": int(os.getenv("PORT", "2001")),
         "target_url": os.getenv("TARGET_URL", "http://localhost:3001/v1"),
         "use_llmlingua": os.getenv("USE_LLMLINGUA", "false").lower() in ("true", "1", "yes"),
+        "compression_rate": float(os.getenv("COMPRESSION_RATE", "0.6")),
     }
     cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
     if os.path.exists(cfg_path):
@@ -66,8 +67,8 @@ def optimize_messages(messages: list) -> list:
             if compressor and len(cleaned) > 800:
                 try:
                     res = compressor.compress_prompt(
-                        cleaned, 
-                        rate=0.6, 
+                        cleaned,
+                        rate=CONFIG.get("compression_rate", 0.6),
                         force_tokens=['\n', '{', '}', '(', ')', ';', 'def ', 'function ', 'const ', 'import ']
                     )
                     cleaned = res.get("compressed_prompt", cleaned)

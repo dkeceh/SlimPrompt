@@ -1,5 +1,6 @@
 {
   "port": 2001,
   "target_url": "http://localhost:3001/v1",
-  "use_llmlingua": false
+  "use_llmlingua": false,
+  "compression_rate": 0.6
 }

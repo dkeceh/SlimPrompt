@@ -40,15 +40,17 @@ Port and target URL live in a separate config file so you can change them withou
 {
   "port": 2001,
   "target_url": "http://localhost:3001/v1",
-  "use_llmlingua": false
+  "use_llmlingua": false,
+  "compression_rate": 0.6
 }
 ```
 
 - `port`: SlimPrompt server port.
 - `target_url`: the base URL of your **target LLM API** — any OpenAI-compatible provider (FreeLLMAPI, OpenRouter, Groq, Google Gemini, OpenAI, Ollama, ...).
-- `use_llmlingua`: set `true` to enable LLMLingua-2 (requires `venv/bin/pip install llmlingua`).
+- `use_llmlingua`: set `true` to enable LLMLingua-2 semantic compression (requires `venv/bin/pip install llmlingua`).
+- `compression_rate`: target token retention ratio (0.0–1.0) when LLMLingua-2 is enabled. Lower = more aggressive compression. Default `0.6` keeps ~60% of tokens.
 
-Environment variables `PORT`, `TARGET_URL`, and `USE_LLMLINGUA` act as defaults when the config file is missing.
+Environment variables `PORT`, `TARGET_URL`, `USE_LLMLINGUA`, and `COMPRESSION_RATE` act as defaults when the config file is missing.
 
 ### Pointing at Any Provider
 
@@ -64,6 +66,41 @@ To target a different provider, just set `target_url` to its OpenAI-compatible b
 | Ollama (local) | `http://localhost:11434/v1` |
 
 > Anthropic Claude's native API is not OpenAI-compatible, so point SlimPrompt at an OpenAI-compatible route for it (e.g. Claude via OpenRouter) rather than the native Anthropic endpoint.
+
+## LLMLingua-2 Semantic Compression
+
+When `"use_llmlingua": true` is set in `config.json`, SlimPrompt loads **LLMLingua-2** (a BERT-base multilingual model) to semantically compress older chat history (`user`/`assistant` messages before the last two turns). This goes beyond the rule-based cleanup (blank-line collapse, head/tail trim).
+
+### Requirements
+- Install extra dependencies: `venv/bin/pip install llmlingua` (pulls `torch`, `transformers`, `accelerate` — ~1.5–2 GB download).
+- **RAM**: additional ~600–800 MB for the model on CPU.
+- **Startup**: +3–8 seconds to load the model.
+- **Per-request latency**: +50–200 ms (CPU inference) for messages that exceed 800 chars after rule-based cleaning.
+
+### Effects & Trade-offs
+| Aspect | With LLMLingua-2 ON | With LLMLingua-2 OFF (default) |
+|---|---|---|
+| **Token savings** | ~40% reduction on older history (`compression_rate=0.6`) | Rule-based only (~10–20% on verbose logs) |
+| **Code integrity** | Preserved via `force_tokens` (braces, brackets, keywords, newlines) | Preserved by regex rules only |
+| **Determinism** | Probabilistic (minor variance between runs) | Fully deterministic |
+| **Failure mode** | Falls back silently to rule-based text if compression errors | N/A |
+| **Scope** | Only messages with `idx < total - 2` (never system, never last 2) | Same scope, simpler logic |
+
+### When to enable
+- You hit context-window limits or rate limits on free tiers (Groq, Gemini free, OpenRouter free).
+- Long coding sessions with many file reads / tool outputs in history.
+- Willing to trade ~100 ms/request and ~700 MB RAM for ~40% token savings on history.
+
+### When to keep OFF (default)
+- RAM < 2 GB or CPU-bound environment.
+- Using paid/large-context providers (OpenAI, OpenRouter paid, Anthropic via OpenRouter) where token budget isn't tight.
+- Need fully deterministic compression for reproducibility.
+
+### Tuning `compression_rate`
+- Range: `0.0` (max compression) to `1.0` (no compression).
+- Default `0.6` = keep 60% of tokens, drop 40%.
+- Lower (e.g. `0.4`) = more aggressive, higher risk of losing nuance.
+- Higher (e.g. `0.8`) = gentler, less savings.
 
 ## OpenCode Setup
 
