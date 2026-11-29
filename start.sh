@@ -7,5 +7,5 @@ if [ ! -d "venv" ]; then
     venv/bin/pip install -r requirements.txt
 fi
 
-echo "Starting SlimPrompt on port 2001 -> FreeLLMAPI (http://localhost:3001/v1)..."
+echo "Starting SlimPrompt (config: config.json)..."
 venv/bin/python main.py

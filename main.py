@@ -8,7 +8,7 @@ from fastapi.responses import StreamingResponse, Response
 def load_config():
     cfg = {
         "port": int(os.getenv("PORT", "2001")),
-        "freellm_url": os.getenv("FREELM_URL", "http://localhost:3001/v1"),
+        "target_url": os.getenv("TARGET_URL", "http://localhost:3001/v1"),
         "use_llmlingua": os.getenv("USE_LLMLINGUA", "false").lower() in ("true", "1", "yes"),
     }
     cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
@@ -20,7 +20,7 @@ def load_config():
 CONFIG = load_config()
 app = FastAPI(title="SlimPrompt")
 
-FREELM_BASE_URL = CONFIG["freellm_url"].rstrip("/")
+TARGET_BASE_URL = CONFIG["target_url"].rstrip("/")
 USE_LLMLINGUA = CONFIG["use_llmlingua"]
 
 compressor = None
@@ -83,7 +83,7 @@ def optimize_messages(messages: list) -> list:
 @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"])
 async def proxy(request: Request, path: str):
     subpath = path[3:] if path.startswith("v1/") else path
-    target_url = f"{FREELM_BASE_URL}/{subpath}".rstrip("/")
+    target_url = f"{TARGET_BASE_URL}/{subpath}".rstrip("/")
 
     headers = {k: v for k, v in request.headers.items() if k.lower() not in ("host", "content-length")}
 

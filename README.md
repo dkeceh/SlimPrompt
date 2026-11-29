@@ -39,22 +39,22 @@ Port and target URL live in a separate config file so you can change them withou
 ```json
 {
   "port": 2001,
-  "freellm_url": "http://localhost:3001/v1",
+  "target_url": "http://localhost:3001/v1",
   "use_llmlingua": false
 }
 ```
 
 - `port`: SlimPrompt server port.
-- `freellm_url`: the base URL of your **target LLM API**. Despite the historical name, it accepts the base URL of *any* OpenAI-compatible provider (not just FreeLLMAPI).
+- `target_url`: the base URL of your **target LLM API** — any OpenAI-compatible provider (FreeLLMAPI, OpenRouter, Groq, Google Gemini, OpenAI, Ollama, ...).
 - `use_llmlingua`: set `true` to enable LLMLingua-2 (requires `venv/bin/pip install llmlingua`).
 
-Environment variables `PORT`, `FREELM_URL`, and `USE_LLMLINGUA` act as defaults when the config file is missing.
+Environment variables `PORT`, `TARGET_URL`, and `USE_LLMLINGUA` act as defaults when the config file is missing.
 
 ### Pointing at Any Provider
 
-To target a different provider, just set `freellm_url` to its OpenAI-compatible base URL. No code change is required — the proxy logic is provider-agnostic, and your provider API key is passed through unchanged via the `Authorization` header.
+To target a different provider, just set `target_url` to its OpenAI-compatible base URL. No code change is required — the proxy logic is provider-agnostic, and your provider API key is passed through unchanged via the `Authorization` header.
 
-| Provider | `freellm_url` value |
+| Provider | `target_url` value |
 |---|---|
 | FreeLLMAPI (local router, default) | `http://localhost:3001/v1` |
 | OpenRouter | `https://openrouter.ai/api/v1` |
