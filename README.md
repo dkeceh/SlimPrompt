@@ -70,23 +70,23 @@ To target a different provider, just set `target_url` to its OpenAI-compatible b
 Add a provider to your OpenCode config (`~/.config/opencode/opencode.json`), inside the `"providers"` block:
 
 ```json
-"freellm-slim": {
-  "name": "FreeLLM via SlimPrompt",
+"slimprompt": {
+  "name": "SlimPrompt",
   "package": "@opencode/ai/providers/openai-compatible",
-  "env": [ "FREE_LLMAPI_KEY" ],
+  "env": [ "SLIMPROMPT_API_KEY" ],
   "settings": {
     "baseURL": "http://localhost:2001/v1",
-    "apiKey": "your-freellmapi-key"
+    "apiKey": "your-provider-api-key"
   },
   "models": {
-    "auto": { "name": "Auto (router via SlimPrompt)" }
+    "auto": { "name": "Auto (via SlimPrompt)" }
   }
 }
 ```
 
-Then use the model `freellm-slim/auto` in OpenCode. Restart OpenCode after editing the config.
+Then use the model `slimprompt/auto` in OpenCode. Restart OpenCode after editing the config.
 
-> When targeting a provider other than FreeLLMAPI, keep `baseURL` as SlimPrompt's address (`http://localhost:2001/v1`) and set `apiKey` to that provider's key — SlimPrompt passes it through to the target defined in `config.json`.
+> Set `apiKey` to the API key of whichever LLM provider you configured in `config.json` (`target_url`). SlimPrompt passes the `Authorization` header through unchanged to that target.
 
 ## Requirements
 
