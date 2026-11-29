@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+slimprompt.log
+nohup.log
+._*

@@ -1,0 +1,5 @@
+{
+  "port": 2001,
+  "freellm_url": "http://localhost:3001/v1",
+  "use_llmlingua": false
+}
