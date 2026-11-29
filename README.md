@@ -19,18 +19,50 @@ Compression rules:
 
 ## Running the Server
 
+The server is pure Python — it runs on **macOS, Linux, and Windows** identically. Only the startup script differs.
+
+### macOS / Linux
 ```bash
 cd path/to/SlimPrompt
 ./start.sh
 ```
 
-The server runs on port 2001 by default. A virtual environment is created automatically on first run.
+### Windows (Command Prompt)
+```cmd
+cd path\to\SlimPrompt
+start.bat
+```
 
-Detached run with logging:
+### Windows (PowerShell)
+```powershell
+cd path\to\SlimPrompt
+powershell -ExecutionPolicy Bypass -File start.ps1
+```
 
+### Manual (any platform)
+```bash
+python -m venv venv
+# Windows: venv\Scripts\activate
+# macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
+
+The server runs on port 2001 by default. A virtual environment is created automatically on first run by the startup scripts.
+
+### Detached / Background Run
+
+**macOS / Linux:**
 ```bash
 nohup venv/bin/python main.py > slimprompt.log 2>&1 &
 ```
+
+**Windows (PowerShell):**
+```powershell
+Start-Process -NoNewWindow -FilePath "venv\Scripts\python.exe" -ArgumentList "main.py" -RedirectStandardOutput "slimprompt.log" -RedirectStandardError "slimprompt.log"
+```
+
+Or run as a Windows Service / systemd service for production — see [DEPLOYMENT.md](DEPLOYMENT.md) (if created).
 
 ## Configuration (`config.json`)
 
